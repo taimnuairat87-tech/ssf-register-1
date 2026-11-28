@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S.S.F | Military Department</title>
+<style>
+:root{--navy:#071525;--navy2:#0d2035;--slate:#26364b;--gold:#d7b56d;--cyan:#77c8d4;--white:#f5f7fb;--muted:#aebdce;--line:#40536a}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf2;color:var(--white);font-family:Arial,Tahoma,sans-serif}
+.top{background:#101c2b;padding:22px 18px 18px;text-align:center;border-bottom:4px solid var(--gold)}
+.emblem{width:58px;height:58px;margin:0 auto 9px;border:2px solid var(--gold);border-radius:15px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:19px;letter-spacing:1px}
+h1{font-size:clamp(24px,4vw,36px);margin:0;letter-spacing:.5px}
+.sub{color:#bdc9d8;margin-top:8px;font-size:13px;letter-spacing:2px}
+.wrap{max-width:1200px;margin:24px auto;padding:0 14px 40px}
+.panel{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 28px #17283b1c}
+.tools{display:flex;gap:9px;flex-wrap:wrap;padding:14px;background:#f7f9fc;border-bottom:1px solid #d9e0e8}
+.tools input{flex:1;min-width:180px}
+input,select{font:inherit;padding:10px 11px;border:1px solid #c8d2df;border-radius:8px;background:white;color:#172334}
+button{font:inherit;border:0;border-radius:8px;padding:10px 14px;background:#17283d;color:white;font-weight:bold;cursor:pointer}
+button.gold{background:#b88f42;color:#101b2a}button.red{background:#9c3844}
+.table-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:820px;direction:ltr;color:#fff;text-align:center}
+thead th{background:#29384c;padding:13px 10px;font-size:16px;border:1px solid #46566b}
+tbody td{padding:10px 8px;border:1px solid #33465b;background:#07182a;font-weight:bold}
+tbody tr:nth-child(even) td{background:#0d2238}
+tbody tr:hover td{background:#17334f}
+td.code{color:#f1d18a;font-size:18px;width:95px}
+td.rank{color:#e5c47d;font-size:18px;white-space:nowrap}
+td[contenteditable="true"]{outline:none;min-width:130px}
+td[contenteditable="true"]:focus{background:#203c59!important;box-shadow:inset 0 0 0 2px var(--cyan)}
+.group td{background:#2c394b!important;color:#f1d18a;font-size:15px;letter-spacing:1px;padding:9px}
+td.actions{width:90px}
+.mini{padding:6px 8px;font-size:12px;background:#30445d}
+.bottom{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 16px;color:#526174;font-size:12px;background:#f7f9fc}
+.hint{padding:12px 16px;color:#58687b;font-size:12px;line-height:1.8;background:#fff}
+@media(max-width:600px){.wrap{padding:0 8px 25px}.top{padding:18px 10px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="emblem">S.S.F</div>
+ <h1>Storm Town Security Forces</h1>
+ <div class="sub">S.S.F • OFFICIAL RANK & PERSONNEL REGISTER</div>
+</header>
+<main class="wrap">
+ <section class="panel">
+  <div class="tools">
+   <input id="search" placeholder="ابحث بالرتبة أو الاسم أو الديسكورد..." aria-label="بحث">
+   <button class="gold" id="login">دخول المدير</button>
+   <button class="red" id="logout" hidden>تسجيل الخروج</button>
+   <button class="gold" id="add" disabled>+ إضافة عضو</button>
+   <button id="save" disabled>حفظ التعديلات</button>
+   <button id="reset" disabled>إعادة ضبط</button>
+  </div>
+  <div class="table-scroll">
+   <table>
+    <thead><tr><th>Code</th><th>Rank</th><th>Game Name</th><th>Discord</th><th>Role / Position</th><th>إجراء</th></tr></thead>
+    <tbody id="rows"></tbody>
+   </table>
+  </div>
+  <div class="bottom"><span id="count">11 رتبة</span><span>أعلى رتبة: F-0 • أدنى رتبة: F-10</span></div>
+  <div class="hint" id="accessHint">وضع العرض فقط. لتعديل الجدول، يجب تسجيل الدخول بكلمة مرور المدير. بعد الدخول يمكنك تعديل البيانات وإضافة الأعضاء وحذفهم.</div>
+ </section>
+</main>
+<footer style="text-align:center;color:#627186;padding:5px 10px 25px;font-weight:bold">S.S.F • F-5 TAIM AHMAD</footer>
+<script>
+const initial=[
+ {code:"F-0",rank:"القائد العام",stars:"✦ ✦ ✦ ✦ ✦",game:"",discord:"",role:"قائد القطاع"},
+ {code:"F-1",rank:"نائب القائد العام",stars:"✦ ✦ ✦ ✦",game:"",discord:"",role:"نائب قائد القطاع"},
+ {code:"F-2",rank:"مساعد القائد العام",stars:"✦ ✦ ✦ ✦",game:"",discord:"",role:"القيادة العليا"},
+ {code:"F-3",rank:"رئيس هيئة القيادة",stars:"✦ ✦ ✦",game:"",discord:"",role:"طاقم القيادة"},
+ {code:"F-4",rank:"قائد العمليات",stars:"✦ ✦ ✦",game:"",discord:"",role:"ضابط أول"},
+ {code:"F-5",rank:"نائب قائد العمليات",stars:"✦ ✦",game:"",discord:"",role:"ضابط"},
+ {code:"F-6",rank:"قائد وحدة",stars:"✦ ✦",game:"",discord:"",role:"مشرف وحدة"},
+ {code:"F-7",rank:"نائب قائد وحدة",stars:"✦",game:"",discord:"",role:"قائد مجموعة"},
+ {code:"F-8",rank:"مشرف",stars:"✦",game:"",discord:"",role:"عضو أول"},
+ {code:"F-9",rank:"فرد",stars:"•",game:"",discord:"",role:"عضو"},
+ {code:"F-10",rank:"مستجد",stars:"•",game:"",discord:"",role:"متدرب"}
+];
+let data=initial.map(x=>({...x}));
+let adminPass="";
+let isAdmin=false;
+const $=id=>document.getElementById(id);
+function cell(value,field,index,editable=true){let td=document.createElement("td");td.textContent=value||"";if(editable && isAdmin){td.contentEditable="true";td.dataset.field=field;td.dataset.index=index;}return td}
+function render(){let q=$("search").value.toLowerCase().trim(),body=$("rows");body.innerHTML="";
+data.forEach((r,i)=>{let all=[r.code,r.rank,r.game,r.discord,r.role].join(" ").toLowerCase();if(q&&!all.includes(q))return;
+let tr=document.createElement("tr");tr.append(cell(r.code,"code",i,false),cell(r.rank+"  "+r.stars,"rank",i),cell(r.game,"game",i),cell(r.discord,"discord",i),cell(r.role,"role",i));
+let td=document.createElement("td");td.className="actions";let del=document.createElement("button");del.className="mini";del.textContent="حذف";del.disabled=!isAdmin;del.onclick=()=>{if(isAdmin&&confirm("حذف هذا الصف؟")){data.splice(i,1);persist()}};td.append(del);tr.append(td);body.append(tr)});
+$("count").textContent=`${data.length} سجل`;
+body.querySelectorAll('[contenteditable="true"]').forEach(td=>{td.addEventListener("input",()=>{let i=+td.dataset.index,field=td.dataset.field;let val=td.textContent;if(field==="rank"){let parts=val.split("✦");data[i].rank=parts[0].trim();data[i].stars=parts.length>1?"✦".repeat(parts.length-1).split("").join(" "):""}else data[i][field]=val;})});
+}
+function persist(){render()}
+$("save").onclick=async()=>{
+ const btn=$("save");btn.disabled=true;
+ try{
+  const r=await fetch("/api/roster",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:adminPass,data})});
+  if(r.status===401){alert("كلمة المرور غير صحيحة");setAdminMode(false);return}
+  if(!r.ok)throw 0;
+  alert("تم الحفظ، والتعديلات ظاهرة للجميع الآن");
+ }catch(e){alert("تعذر الحفظ، حاول مرة ثانية")}
+ finally{btn.disabled=!isAdmin}
+};
+$("search").oninput=render;
+$("add").onclick=()=>{let code=prompt("رمز الرتبة / الكود؟","F-10");if(code===null)return;let game=prompt("اسم اللاعب داخل اللعبة؟","")??"";let discord=prompt("اسم Discord؟","")??"";let role=prompt("المنصب أو الصلاحية؟","عضو")??"";data.push({code:code.trim().toUpperCase(),rank:"رتبة جديدة",stars:"•",game,discord,role});persist()};
+$("reset").onclick=()=>{if(confirm("التراجع عن التعديلات غير المحفوظة؟"))load()};
+function setAdminMode(value){
+ isAdmin=value;
+ $("add").disabled=!value;
+ $("save").disabled=!value;
+ $("reset").disabled=!value;
+ $("login").hidden=value;
+ $("logout").hidden=!value;
+ $("accessHint").textContent=value
+   ?"تم تسجيل الدخول بوضع المدير. يمكنك الآن تعديل الجدول؛ اضغط تسجيل الخروج لقفل التعديلات."
+   :"وضع العرض فقط. لتعديل الجدول، يجب تسجيل الدخول بكلمة مرور المدير.";
+ render();
+}
+$("login").onclick=async()=>{
+ const entered=prompt("أدخل كلمة مرور مدير قطاع S.S.F:");
+ if(entered===null)return;
+ try{
+  const r=await fetch("/api/roster",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:entered,verify:true})});
+  if(r.ok){adminPass=entered;setAdminMode(true);alert("تم تسجيل دخول المدير")}
+  else alert("كلمة المرور غير صحيحة");
+ }catch(e){alert("تعذر الاتصال بالخادم")}
+};
+$("logout").onclick=()=>{adminPass="";setAdminMode(false)};
+async function load(){
+ try{
+  const r=await fetch("/api/roster",{cache:"no-store"});
+  const d=r.ok?await r.json():null;
+  data=Array.isArray(d)?d:initial.map(x=>({...x}));
+ }catch(e){data=initial.map(x=>({...x}))}
+ render();
+}
+setAdminMode(false);
+load();
+</script>
+</body></html>
